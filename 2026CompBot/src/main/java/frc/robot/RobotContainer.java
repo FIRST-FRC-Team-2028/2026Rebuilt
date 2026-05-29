@@ -176,13 +176,10 @@ public class RobotContainer {
         .andThen(new InstantCommand(()->shootingSubsystem.resetAbort())));
       
     }
-    /* if (Constants.CLIMBER_AVAILABLE && Constants.INTAKE_AVAILABLE){
-      new JoystickButton(mechJoytick2, 7)
-        .onTrue(new MoveClimber(climberSubsystem, intakeSubsystem, false));
-    } */
+   
     if (Constants.SHOOTER_AVAILABLE){
-      new JoystickButton(mechJoytick2, 10)
-        .onTrue(new InstantCommand(() -> shootingSubsystem.setShooterSpeed(ShooterConstants.AutoShootSpeed)));
+      new JoystickButton(mechJoytick2, 7) //Catch
+        .whileTrue(new Shoot(shootingSubsystem, 1.52));
       new JoystickButton(mechJoytick2, 11)
           .onTrue(new InstantCommand(()->shootingSubsystem.setConveyorSpeed(.95))) 
           .onFalse(new InstantCommand(()->shootingSubsystem.setConveyorSpeed(0)));
@@ -208,6 +205,8 @@ public class RobotContainer {
         //  .onTrue(new Shoot(shootingSubsystem, 4250));
         new JoystickButton(mechJoytick1, 5)
           .whileTrue(new AdvancedShoot(shootingSubsystem, driveSubsystem, alliance).alongWith(new AgitateIntake(intakeSubsystem)).alongWith(new AimCommand(driveSubsystem, alliance)));
+          new JoystickButton(mechJoytick2, 10) //Juggle
+        .whileTrue(new Shoot(shootingSubsystem, -.254));
         }
     
     
