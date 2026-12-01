@@ -141,6 +141,14 @@ public class SwerveModule {
     return new SwerveModuleState(m_driveEncoder.getVelocity(), getRelativeTurningPosition());
   }
 
+  public double getDrivecurrent(){
+    return m_driveMotor.getOutputCurrent();
+  }
+
+  public double getSteerCurrent(){
+    return m_turningMotor.getOutputCurrent();
+  }
+
   /**
    * @return The current position of the module.
    */

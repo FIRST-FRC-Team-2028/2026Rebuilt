@@ -31,17 +31,18 @@ import edu.wpi.first.wpilibj.TimedRobot;
  *  CANIDS
  *  OIConstants
  *  CamConstants
+ *  Limelight Constants
  *  RobotConstants
  *  PathPlannerConstants
  *  FieldConstants
  */
 public final class Constants {
   public static final boolean DRIVE_AVAILABLE = true;
-  public static final boolean CAMERA_AVAILABLE = true;
   public static final boolean SHOOTER_AVAILABLE = true;
   public static final boolean INTAKE_AVAILABLE = true;
   public static final boolean CLIMBER_AVAILABLE = false;
   public static final boolean PIXYCAM_AVAILABLE = false;
+  public static final boolean LIMELIGHT_AVALABLE = true;
 
   public static final double BAD_CURRENT_550 = 100.;  // Amps, stall current is 100
   public static final double BAD_CURRENT_Vortex = 200.;  // Amps, stall current is 211
@@ -181,7 +182,7 @@ public final class Constants {
   public static final double kTeleDriveMaxSpeedMetersPerSecond = kPhysicalMaxSpeedMetersPerSecond /1.1;
   public static final double kTeleDriveMaxAngularSpeedRadiansPerSecond = 
                                      kPhysicalMaxAngularSpeedRadiansPerSecond / 2;
-  public static final double kTeleDriveMaxAccelerationUnitsPerSecond = 4;
+  public static final double kTeleDriveMaxAccelerationUnitsPerSecond = 4-1;//-1.5 for stem day
   public static final double kTeleDriveMaxAngularAccelerationUnitsPerSecond = 1.8;
 
   public static final double kFineControlSpeed = .3;
@@ -393,6 +394,11 @@ public final class Constants {
 
       public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(4, 4, 8);
       public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(0.5, 0.5, 1);
+  }
+
+  public static final class LimelightConstants{
+    public static final String Limelight1 = "limelight-a";
+    public static final String Limelight2 = "limelight-b";
   }
 
   public static final class RobotConstants {

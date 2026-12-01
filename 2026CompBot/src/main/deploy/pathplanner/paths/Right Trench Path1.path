@@ -16,48 +16,32 @@
     },
     {
       "anchor": {
-        "x": 7.8746410256468415,
-        "y": 0.9651538461538463
+        "x": 8.246743589743591,
+        "y": 0.837243589743589
       },
       "prevControl": {
-        "x": 7.899516955402092,
-        "y": 0.716394548601349
+        "x": 8.271619519498842,
+        "y": 0.5884842921910918
       },
       "nextControl": {
-        "x": 7.806184499075801,
-        "y": 1.6497191118642227
+        "x": 8.17828706317255,
+        "y": 1.5218088554539655
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 7.8746410256468415,
-        "y": 2.965205128205129
+        "x": 8.246743589743591,
+        "y": 2.9884615384615394
       },
       "prevControl": {
-        "x": 7.966257187263006,
-        "y": 2.6330965423465433
+        "x": 8.338359751359755,
+        "y": 2.656352952602954
       },
       "nextControl": {
-        "x": 7.808158776115388,
-        "y": 3.2062032827566473
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 7.3194823232323225,
-        "y": 3.14
-      },
-      "prevControl": {
-        "x": 8.062327941908324,
-        "y": 2.9892034667501157
-      },
-      "nextControl": {
-        "x": 5.316435897441714,
-        "y": 3.546615384615385
+        "x": 8.180261340212137,
+        "y": 3.229459693013058
       },
       "isLocked": false,
       "linkedName": null
@@ -68,12 +52,12 @@
         "y": 0.65
       },
       "prevControl": {
-        "x": 6.575101010101011,
-        "y": 0.7482702020202021
+        "x": 7.514166666666668,
+        "y": 0.7325897435897435
       },
       "nextControl": {
-        "x": 5.568177847604641,
-        "y": 0.6089081972951382
+        "x": 5.5657228895881135,
+        "y": 0.6350078146246145
       },
       "isLocked": false,
       "linkedName": null
@@ -94,19 +78,19 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1.0026246719159981,
+      "waypointRelativePos": 0.8377659574468109,
       "rotationDegrees": 90.0
     },
     {
-      "waypointRelativePos": 2.3884514435695534,
+      "waypointRelativePos": 2.2,
       "rotationDegrees": 90.0
     },
     {
-      "waypointRelativePos": 4.0,
+      "waypointRelativePos": 3.0,
       "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 4.65,
+      "waypointRelativePos": 3.6500000000000004,
       "rotationDegrees": 180.0
     }
   ],
@@ -114,7 +98,7 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 1.063122923588031,
-      "maxWaypointRelativePos": 2.471760797342203,
+      "maxWaypointRelativePos": 2.0404984423676025,
       "constraints": {
         "maxVelocity": 0.75,
         "maxAcceleration": 3.5,
@@ -126,11 +110,11 @@
     },
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 3.1782945736434174,
-      "maxWaypointRelativePos": 3.4994462901439567,
+      "minWaypointRelativePos": 2.9563862928348925,
+      "maxWaypointRelativePos": 3.4435674822415274,
       "constraints": {
         "maxVelocity": 1.0,
-        "maxAcceleration": 3.5,
+        "maxAcceleration": 2.0,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 720.0,
         "nominalVoltage": 12.0,
@@ -138,31 +122,20 @@
       }
     }
   ],
-  "pointTowardsZones": [
-    {
-      "fieldPosition": {
-        "x": 4.4,
-        "y": 3.5
-      },
-      "rotationOffset": 0.0,
-      "minWaypointRelativePos": 3.200442967884821,
-      "maxWaypointRelativePos": 3.521594684385359,
-      "name": "Point Towards Zone"
-    }
-  ],
+  "pointTowardsZones": [],
   "eventMarkers": [
     {
       "name": "Start Shooter",
-      "waypointRelativePos": 4.396456256921396,
+      "waypointRelativePos": 3.2679127725856665,
       "endWaypointRelativePos": null,
       "command": null
     }
   ],
   "globalConstraints": {
-    "maxVelocity": 3.5,
-    "maxAcceleration": 3.5,
+    "maxVelocity": 4.47,
+    "maxAcceleration": 2.0,
     "maxAngularVelocity": 540.0,
-    "maxAngularAcceleration": 720.0,
+    "maxAngularAcceleration": 103.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
@@ -171,7 +144,7 @@
     "rotation": 56.0
   },
   "reversed": false,
-  "folder": "Trench Paths",
+  "folder": null,
   "idealStartingState": {
     "velocity": 3.0,
     "rotation": 90.0

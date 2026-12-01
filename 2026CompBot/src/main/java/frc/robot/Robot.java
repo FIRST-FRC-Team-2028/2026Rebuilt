@@ -44,7 +44,9 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void disabledInit() {}
+  public void disabledInit() {
+    m_robotContainer.getDrivetrain().LimeLightIMUDisableMode();
+  }
 
   @Override
   public void disabledPeriodic() {}
@@ -54,8 +56,8 @@ public class Robot extends TimedRobot {
 
   @Override
   public void autonomousInit() {
-    if (m_robotContainer.getAlliance().get()==Alliance.Blue)m_robotContainer.getDrivetrain().setGyro(m_robotContainer.getDrivetrain().getPoseEstimatorPose().getRotation().getDegrees());
-    if (m_robotContainer.getAlliance().get()==Alliance.Red)m_robotContainer.getDrivetrain().setGyro(m_robotContainer.getDrivetrain().getPoseEstimatorPose().getRotation().getDegrees()+180);
+      m_robotContainer.getDrivetrain().LimeLightIMUEnabledMode();
+    if (m_robotContainer.getAlliance().get()==Alliance.Red)m_robotContainer.getDrivetrain().setGyroOffset(m_robotContainer.getDrivetrain().getHeading().getDegrees()+180);;//-180 just for stem day
 
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
 
@@ -76,12 +78,12 @@ public class Robot extends TimedRobot {
       m_autonomousCommand.cancel();
     }
     m_robotContainer.configureBindings();
+    m_robotContainer.getDrivetrain().LimeLightIMUEnabledMode();
     m_robotContainer.turnOnDrive();
     if (Constants.CLIMBER_AVAILABLE){
       m_robotContainer.getClimber().MoveClimber(ClimberConstants.travelPosition);
     }
-    if (m_robotContainer.getAlliance().get()==Alliance.Blue)m_robotContainer.getDrivetrain().setGyro(m_robotContainer.getDrivetrain().getPoseEstimatorPose().getRotation().getDegrees());
-    if (m_robotContainer.getAlliance().get()==Alliance.Red)m_robotContainer.getDrivetrain().setGyro(m_robotContainer.getDrivetrain().getPoseEstimatorPose().getRotation().getDegrees()+180);
+    if (m_robotContainer.getAlliance().get()==Alliance.Red)m_robotContainer.getDrivetrain().setGyroOffset(m_robotContainer.getDrivetrain().getHeading().getDegrees()+180);;//-180 just for stem day
   }
 
   boolean hubActive = true;
@@ -91,6 +93,7 @@ public class Robot extends TimedRobot {
   
   @Override
   public void teleopPeriodic() {
+    
     /*if (!dataSent){
      String gameData = DriverStation.getGameSpecificMessage();
      if (!gameData.isEmpty()) {
@@ -238,7 +241,7 @@ public class Robot extends TimedRobot {
     }
     if (Constants.INTAKE_AVAILABLE){
       if(testIntakeJoint){
-        if(vbus)m_robotContainer.getIntake().goJoint(driverJoytick.getRawAxis(OIConstants.RIGHTSTICKVERT)*.3);
+        if(vbus)m_robotContainer.getIntake().goJoint(driverJoytick.getRawAxis(OIConstants.RIGHTSTICKVERT)*.5);
         testVal = m_robotContainer.getIntake().getJointPosition();
         testVal2 = m_robotContainer.getIntake().getJointPosition2();
         if (mechJoytick2.getRawButtonPressed(OIConstants.SOFTLIMIT_DISABLE)){

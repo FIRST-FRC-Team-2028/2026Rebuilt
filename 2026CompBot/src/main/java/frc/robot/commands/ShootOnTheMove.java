@@ -84,7 +84,10 @@ public class ShootOnTheMove extends Command {
     xSpeed = smoothedXSpeed;
     ySpeed = smoothedYSpeed;
     theta = drive.getPoseEstimatorPose().getRotation().getDegrees();
-    velVec = new VPose2d(xSpeed, ySpeed, 0).rotateby(Units.degreesToRadians(theta));
+    if (alliance.get()==Alliance.Red){
+      if ( theta<0) theta = theta+180;
+      else theta = theta-180;
+    }    velVec = new VPose2d(xSpeed, ySpeed, 0).rotateby(Units.degreesToRadians(theta));
     robotXspeed = velVec.X();
     robotYspeed=velVec.Y();
     //Turning to face the hub
@@ -101,7 +104,7 @@ public class ShootOnTheMove extends Command {
     if (!robotOrient) { //normal use
     // Relative to field
       chassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
-                   xSpeed, ySpeed, turningSpeed, drive.getPoseEstimatorPose().getRotation());
+                   xSpeed, ySpeed, turningSpeed, drive.getRotation2d());
     } else {
     // Relative to robot
       chassisSpeeds = new ChassisSpeeds(xSpeed, ySpeed, turningSpeed);

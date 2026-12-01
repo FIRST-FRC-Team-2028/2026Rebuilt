@@ -32,9 +32,15 @@ public class AimCommand extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    theta = drive.getPoseEstimatorPose().getRotation().getDegrees();
+     theta = drive.getPoseEstimatorPose().getRotation().getDegrees();
+    if (alliance.get()==Alliance.Red){
+      if ( theta<0) theta = theta+180;
+      else theta = theta-180;
+    }
     diff = drive.getVecToHub(alliance);
     targetTheta =  Units.radiansToDegrees(Math.atan(diff.Y()/diff.X()));
+
+
     controller = new PIDController(kP, kI, kD);
     donecount = 0;
   }
@@ -43,6 +49,11 @@ public class AimCommand extends Command {
   @Override
   public void execute() {
     theta = drive.getPoseEstimatorPose().getRotation().getDegrees();
+    if (alliance.get()==Alliance.Red){
+      if ( theta<0) theta = theta+180;
+      else theta = theta-180;
+    }
+
     speed = controller.calculate(theta, targetTheta);
     drive.drive(new ChassisSpeeds(0, 0, speed));
   }

@@ -6,34 +6,22 @@ package frc.robot.subsystems;
 
 import java.util.Optional;
 
-import org.opencv.core.Mat;
-import org.photonvision.PhotonCamera;
-import org.photonvision.PhotonPoseEstimator;
-
+import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.commands.PathfindingCommand;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-import com.pathplanner.lib.path.PathConstraints;
 import com.pathplanner.lib.path.PathPlannerPath;
-import com.pathplanner.lib.util.PathPlannerLogging;
-
-import com.ctre.phoenix6.hardware.Pigeon2;
-import com.ctre.phoenix6.mechanisms.swerve.LegacySwerveRequest.FieldCentric;
 
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.Unit;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
@@ -42,19 +30,26 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import frc.robot.RobotContainer;
-import frc.robot.VPose2d;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.FieldConstants;
 import frc.robot.Constants.PathPlannerConstants;
 import frc.robot.Constants.RobotConstants;
+import frc.robot.VPose2d;
+import frc.robot.util.LimelightHelpers;
 
 public class Drivetrain extends SubsystemBase {
   static double kMaxSpeed = Constants.DriveConstants.kMaxTranslationalVelocity;
   static double kMaxAngularSpeed = Constants.DriveConstants.kMaxRotationalVelocity;
   private final SwerveDriveKinematics m_kinematics = DriveConstants.kDriveKinematics;
-  private AprilTags aprilSubsystem;
   Field2d field = new Field2d();
+ 
+  private LimelightHelpers limelightHelper;
+  private String limelight1 = Constants.LimelightConstants.Limelight1;
+  private String limelight2 = Constants.LimelightConstants.Limelight2;
+  public boolean doRejectUpdate1 = true;
+  public boolean doRejectUpdate2 = true;
+  LimelightHelpers.PoseEstimate mt2_1, mt2_2, mt1_1, mt1_2; //End
+
 
   private final SwerveModule m_frontLeft =
       new SwerveModule(
@@ -109,9 +104,9 @@ public class Drivetrain extends SubsystemBase {
         VecBuilder.fill(0.2, 0.2, Units.degreesToRadians(20)));
 
   /** Creates a new Drivetrain. */
-  public Drivetrain(AprilTags aprilSubsystem) {
-    if (Constants.CAMERA_AVAILABLE){
-      this.aprilSubsystem = aprilSubsystem;
+  public Drivetrain() {
+    if (Constants.LIMELIGHT_AVALABLE){
+    limelightHelper = new LimelightHelpers();
     }
     resetGyro();
     for (SwerveModule module : modules) {
@@ -161,6 +156,12 @@ public class Drivetrain extends SubsystemBase {
     updatePoseEstimator();
     field.setRobotPose(getPoseEstimatorPose());
     SmartDashboard.putData("Field", field);
+    SmartDashboard.putNumber("BL drive Current", m_backLeft.getDrivecurrent());
+    SmartDashboard.putNumber("FL drive Current", m_frontLeft.getDrivecurrent());
+    SmartDashboard.putNumber("BR drive Current", m_backRight.getDrivecurrent());
+    SmartDashboard.putNumber("BL steer Current", m_backLeft.getSteerCurrent());
+    SmartDashboard.putNumber("FL steer Current", m_frontLeft.getSteerCurrent());
+    SmartDashboard.putNumber("BR steer Current", m_backRight.getSteerCurrent());
     //SmartDashboard.putNumber("front Left Velocity", m_frontLeft.getVelocity());
     
     
@@ -190,6 +191,10 @@ public class Drivetrain extends SubsystemBase {
   public void setGyro(double angle){
     m_gyro.setYaw(angle);
   }
+  /**angle is where we want driving forward to be. */
+  public void setGyroOffset(double angle){
+    gyro_offset = m_poseEstimator.getEstimatedPosition().getRotation().getDegrees() - angle;
+  }
 
   public Rotation2d getHeading() {
     return m_gyro.getRotation2d();
@@ -201,7 +206,7 @@ public class Drivetrain extends SubsystemBase {
      * described in radians clockwise from forward
      */
   public Rotation2d getRotation2d() {
-    return Rotation2d.fromDegrees(getHeading().getDegrees());
+    return Rotation2d.fromDegrees(getHeading().getDegrees()+gyro_offset);
   }
 
   public ChassisSpeeds getChassisSpeeds() {
@@ -233,6 +238,8 @@ public class Drivetrain extends SubsystemBase {
    * based on odometry
    * and any detectable April tags
   */
+  int counter=0;
+  double gyro_offset;
   public void updatePoseEstimator() {
     m_poseEstimator.update(m_gyro.getRotation2d(),
                           new SwerveModulePosition[] {                                  
@@ -241,21 +248,58 @@ public class Drivetrain extends SubsystemBase {
                           m_backLeft.getPosition(),
                           m_backRight.getPosition()
     });
+    if (Constants.LIMELIGHT_AVALABLE){      //TODO CHRIS'S LIMELIGHT WORK.
+      if (counter >=101){
+          limelightHelper.SetRobotOrientation(limelight1, m_poseEstimator.getEstimatedPosition().getRotation().getDegrees(), 0, 0, 0, 0, 0);
+          mt2_1 = limelightHelper.getBotPoseEstimate_wpiBlue_MegaTag2(limelight1);
+        if (mt2_1.tagCount <1){
+          doRejectUpdate1 = true;
+        } else doRejectUpdate1 = false;
+          if(!doRejectUpdate1){
+            m_poseEstimator.setVisionMeasurementStdDevs(VecBuilder.fill(0.02, 0.02, Units.degreesToRadians(99999999)));
+            m_poseEstimator.addVisionMeasurement(mt2_1.pose, mt2_1.timestampSeconds);
+        }
 
-    if(Constants.CAMERA_AVAILABLE){
-      if (aprilSubsystem.isPoseEstimated()) {
-        m_poseEstimator.addVisionMeasurement(
-                  aprilSubsystem.getEstimatedPose3d().toPose2d(), aprilSubsystem.estimatedPoseTime); 
-      }
-      if (aprilSubsystem.isPoseEstimated2()) {
-        m_poseEstimator.addVisionMeasurement(        
-                  aprilSubsystem.getEstimatedPose3d2().toPose2d(), aprilSubsystem.estimatedPoseTime2);
-      }
-          
+        limelightHelper.SetRobotOrientation(limelight2, m_poseEstimator.getEstimatedPosition().getRotation().getDegrees(), 0, 0, 0, 0, 0);
+        mt2_2 = limelightHelper.getBotPoseEstimate_wpiBlue(limelight2);
+        if (mt2_2.tagCount <1){
+          doRejectUpdate2 = true;
+        } else doRejectUpdate2 = false;
+        if(!doRejectUpdate2){
+          m_poseEstimator.setVisionMeasurementStdDevs(VecBuilder.fill(0.02, 0.02, Units.degreesToRadians(99999999)));
+          //m_poseEstimator.addVisionMeasurement(mt2_2.pose, mt2_2.timestampSeconds);
+        }
+      } else{
+          mt1_1 = limelightHelper.getBotPoseEstimate_wpiBlue(limelight1);
+        if (mt1_1.tagCount == 0){
+          doRejectUpdate1 = true;
+        } else doRejectUpdate1 = false;
+          if(!doRejectUpdate1){
+                          System.out.println("MT1");
+
+            m_poseEstimator.addVisionMeasurement(mt1_1.pose, mt1_1.timestampSeconds);
+        }
+
+        mt1_2 = limelightHelper.getBotPoseEstimate_wpiBlue_MegaTag2(limelight2);
+        if (mt1_2.tagCount == 0){
+          doRejectUpdate2 = true;
+        } else doRejectUpdate2 = false;
+        if(!doRejectUpdate2){
+          m_poseEstimator.addVisionMeasurement(mt1_2.pose, mt1_2.timestampSeconds);
+        }
+      } 
     }
+    if (counter < 105)
+    counter ++;
+    if(counter == 100){
+      setGyroOffset(getHeading().getDegrees());
+      //setGyro(m_poseEstimator.getEstimatedPosition().getRotation().getDegrees());
+    }
+    
     SmartDashboard.putNumber("Robot X Pos", m_poseEstimator.getEstimatedPosition().getX());
     SmartDashboard.putNumber("Robot Y Pos", m_poseEstimator.getEstimatedPosition().getY());
     SmartDashboard.putNumber("Robot Degrees Rotation", m_poseEstimator.getEstimatedPosition().getRotation().getDegrees());
+    SmartDashboard.putNumber("Pigeon Reading", getHeading().getDegrees());
   }
 
   public SwerveModulePosition[] getModulePositions() {
@@ -359,6 +403,20 @@ public class Drivetrain extends SubsystemBase {
         return new InstantCommand(()->System.out.println("FAIL"));
       }
     }
+  }
+
+  boolean enabled= false;
+    /** In disabledPeriodic or before match starts*/
+  public void LimeLightIMUDisableMode(){
+    enabled = false;
+    LimelightHelpers.SetIMUMode(limelight1, 1); // Seed internal IMU
+  }
+  /**Complementary filter fuses internal IMU with external yaw from SetRobotOrientation(). This is the recommended mode, as the internal IMU's 1khz update rate is utilized for frame-by-frame motion while the robot's IMU corrects for any drift over time. */
+  public void LimeLightIMUEnabledMode(){
+    LimelightHelpers.SetIMUMode(limelight1, 4); // Seed internal IMU
+    enabled = true;
+
+
   }
 
 }

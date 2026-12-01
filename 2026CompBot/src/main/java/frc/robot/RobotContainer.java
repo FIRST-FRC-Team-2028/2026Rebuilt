@@ -39,7 +39,6 @@ import frc.robot.commands.DriveCommand;
 import frc.robot.commands.DriveToRangeAndShoot;
 import frc.robot.commands.MoveClimber;
 import frc.robot.commands.Shoot;
-import frc.robot.subsystems.AprilTags;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Intake;
@@ -47,7 +46,6 @@ import frc.robot.subsystems.Shooter;
 
 public class RobotContainer {
   private final Drivetrain driveSubsystem;
-  private final AprilTags aprilSubsystem;
   private final Shooter shootingSubsystem;
   private final Intake intakeSubsystem;
   private final Climber climberSubsystem;
@@ -63,9 +61,7 @@ public class RobotContainer {
 
 
   public RobotContainer() {
-    if (Constants.CAMERA_AVAILABLE){
-      aprilSubsystem = new AprilTags();
-    } else aprilSubsystem = null;
+
     if (Constants.SHOOTER_AVAILABLE){
       shootingSubsystem = new Shooter();
     } else shootingSubsystem = null;
@@ -77,13 +73,13 @@ public class RobotContainer {
     } else climberSubsystem = null;
 
     if (Constants.DRIVE_AVAILABLE){
-      driveSubsystem = new Drivetrain(aprilSubsystem);
+      driveSubsystem = new Drivetrain();
       driveSubsystem.setDefaultCommand(new DriveCommand(driveSubsystem, driverJoytick));
     } else driveSubsystem = null;
 
     if (Constants.DRIVE_AVAILABLE){
       NamedCommands.registerCommand("Aim Command", new AimCommand(driveSubsystem, alliance));
-      NamedCommands.registerCommand("TrenchShoot", new Shoot(shootingSubsystem, ShooterConstants.AutoShootSpeed).alongWith(new AgitateIntake(intakeSubsystem)));
+      NamedCommands.registerCommand("TrenchShoot", new AdvancedShoot(shootingSubsystem, driveSubsystem, alliance).alongWith(new AgitateIntake(intakeSubsystem)));
       NamedCommands.registerCommand("PathfindToClimbLeftPath", driveSubsystem.pathfindToPath("Drive Left Climb"));
       NamedCommands.registerCommand("PathfindToClimbRightPath", driveSubsystem.pathfindToPath("Drive Right Path"));
       NamedCommands.registerCommand("PathfindToLeftPathfindToCenter", driveSubsystem.pathfindToPath("Left Pathfind To Center"));
@@ -124,6 +120,7 @@ public class RobotContainer {
           : stream);
     SmartDashboard.putData("Auto Chooser", autoChooser);
     }
+    driveSubsystem.LimeLightIMUDisableMode();
     configureBindings();
   }
 
@@ -133,8 +130,8 @@ public class RobotContainer {
 
 
       if (Constants.DRIVE_AVAILABLE){
-        new JoystickButton(driverJoytick, OIConstants.kResetGyro)
-          .onTrue(new InstantCommand(()->driveSubsystem.resetGyro()));
+        //new JoystickButton(driverJoytick, OIConstants.kResetGyro)
+          //.onTrue(new InstantCommand(()->driveSubsystem.resetGyro()));
         /*new JoystickButton(driverJoytick, OIConstants.kDriveToShootRange)
           .whileTrue(Commands.defer(()->driveSubsystem.pathfindToPose(
             driveSubsystem.getTorange(alliance, ShooterConstants.OptimalRange, ShooterConstants.MinRange), 0), Set.of(driveSubsystem)));*/
@@ -194,7 +191,7 @@ public class RobotContainer {
         if(Constants.DRIVE_AVAILABLE){
           if(Constants.INTAKE_AVAILABLE && Constants.SHOOTER_AVAILABLE){
             new JoystickButton(mechJoytick2, 8)
-              .whileTrue(new ShootOnTheMove(driveSubsystem, alliance, driverJoytick, shootingSubsystem).alongWith(new AgitateIntake(intakeSubsystem)));
+              .whileTrue(new ShootOnTheMove(driveSubsystem, alliance, driverJoytick, shootingSubsystem) .alongWith(new AgitateIntake(intakeSubsystem)));
           }
         }
         new JoystickButton(mechJoytick2, 3)
@@ -206,7 +203,7 @@ public class RobotContainer {
         new JoystickButton(mechJoytick1, 5)
           .whileTrue(new AdvancedShoot(shootingSubsystem, driveSubsystem, alliance).alongWith(new AgitateIntake(intakeSubsystem)).alongWith(new AimCommand(driveSubsystem, alliance)));
           new JoystickButton(mechJoytick2, 10) //Juggle
-        .whileTrue(new Shoot(shootingSubsystem, -.254));
+        .onTrue(new InstantCommand(()-> shootingSubsystem.setShooterSpeed(1200)));
         }
     
     
@@ -226,9 +223,6 @@ public class RobotContainer {
   }
   public Climber getClimber(){
     return climberSubsystem;
-  }
-  public AprilTags getAprilTags(){
-    return aprilSubsystem;
   }
 
   public Joystick getDriverJoystick(){
